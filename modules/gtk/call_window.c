@@ -363,12 +363,10 @@ static void call_window_destructor(void *arg)
 {
 	struct call_window *window = arg;
 
-	gdk_threads_enter();
 	gtk_mod_call_window_closed(window->mod, window);
 	gtk_widget_destroy(window->window);
 	mem_deref(window->transfer_dialog);
 	mem_deref(window->attended_transfer_dial);
-	gdk_threads_leave();
 
 	if (window->duration_timer_tag)
 		g_source_remove(window->duration_timer_tag);

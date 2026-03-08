@@ -622,8 +622,6 @@ static void event_handler(enum bevent_ev ev, struct bevent *event, void *arg)
 	struct call *call = bevent_get_call(event);
 	const char  *txt  = bevent_get_text(event);
 
-	gdk_threads_enter();
-
 	switch (ev) {
 
 	case BEVENT_REGISTERING:
@@ -695,8 +693,6 @@ static void event_handler(enum bevent_ev ev, struct bevent *event, void *arg)
 	default:
 		break;
 	}
-
-	gdk_threads_leave();
 }
 
 
@@ -883,16 +879,12 @@ static void mqueue_handler(int id, void *data, void *arg)
 		err = ua_connect(ua, &call, NULL, uri, VIDMODE_ON);
 		add_history_menu_item(mod, uri, CALL_OUTGOING, "");
 		if (err) {
-			gdk_threads_enter();
 			warning_dialog("Call failed",
 					"Connecting to \"%s\" failed.\n"
 					"Error: %m", uri, err);
-			gdk_threads_leave();
 			break;
 		}
-		gdk_threads_enter();
 		err = new_call_window(mod, call) == NULL;
-		gdk_threads_leave();
 		if (err) {
 			ua_hangup(ua, call, 500, "Server Error");
 		}
@@ -904,17 +896,13 @@ static void mqueue_handler(int id, void *data, void *arg)
 		err = ua_connect(ua, &call, NULL, ats->uri, VIDMODE_ON);
 		add_history_menu_item(mod, ats->uri, CALL_OUTGOING, "");
 		if (err) {
-			gdk_threads_enter();
 			warning_dialog("Call failed",
 				       "Connecting to \"%s\" failed.\n"
 				       "Error: %m", ats->uri, err);
-			gdk_threads_leave();
 			break;
 		}
-		gdk_threads_enter();
 		err = new_call_transfer_window(mod, call,
 						ats->attended_call) == NULL;
-		gdk_threads_leave();
 		if (err) {
 			ua_hangup(ua, call, 500, "Server Error");
 		}
@@ -937,19 +925,15 @@ static void mqueue_handler(int id, void *data, void *arg)
 		add_history_menu_item(mod, call_peeruri(call),
 				CALL_INCOMING, call_peername(call));
 		if (err) {
-			gdk_threads_enter();
 			warning_dialog("Call failed",
 					"Answering the call "
 					"from \"%s\" failed.\n"
 					"Error: %m",
 					call_peername(call), err);
-			gdk_threads_leave();
 			break;
 		}
 
-		gdk_threads_enter();
 		err = new_call_window(mod, call) == NULL;
-		gdk_threads_leave();
 		if (err) {
 			ua_hangup(ua, call, 500, "Server Error");
 		}
@@ -1204,9 +1188,7 @@ static int vu_encode_update(struct aufilt_enc_st **stp, void **ctx,
 	if (!st)
 		return ENOMEM;
 
-	gdk_threads_enter();
 	call_window_got_vu_enc(st);
-	gdk_threads_leave();
 
 	*stp = (struct aufilt_enc_st *)st;
 
@@ -1241,9 +1223,7 @@ static int vu_decode_update(struct aufilt_dec_st **stp,
 	if (!st)
 		return ENOMEM;
 
-	gdk_threads_enter();
 	call_window_got_vu_dec(st);
-	gdk_threads_leave();
 
 	*stp = (struct aufilt_dec_st *)st;
 
@@ -1325,9 +1305,7 @@ static int module_init(void)
 static int module_close(void)
 {
 	if (mod_obj.run) {
-		gdk_threads_enter();
 		gtk_main_quit();
-		gdk_threads_leave();
 	}
 	if (mod_obj.thread)
 		thrd_join(mod_obj.thread, NULL);
