@@ -956,7 +956,6 @@ static int gtk_thread(void *arg)
 	struct le *le;
 	GtkIconTheme *theme;
 
-	gdk_threads_init();
 	gtk_init(0, NULL);
 
 	g_set_application_name("baresip");
